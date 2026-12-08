@@ -151,10 +151,13 @@ select{padding-left:14px}
 .kembali-head .balik:active{transform:scale(.92)}
 :focus-visible{outline:3px solid #1F5FBF;outline-offset:2px;border-radius:6px}
 .foto .aksi{display:flex;gap:10px;margin-top:2px}
-.foto .aksi button{flex:1;height:46px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform var(--t-fast)}
-.foto .aksi button:active{transform:scale(.95)}
-.foto .aksi .kamera{background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(200,16,46,.3)}
+.foto .aksi label{flex:1;height:46px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform var(--t-fast);user-select:none}
+.foto .aksi label:active{transform:scale(.95)}
+.foto .aksi .kamera{background:var(--red);color:#fff;box-shadow:0 6px 18px rgba(16,86,64,.3)}
 .foto .aksi .galeri{background:#fff;color:var(--ink);border:1.6px solid #CDD3DB}
+/* input file tidak pakai display:none — sebagian browser HP menolak
+   membuka pemilih file untuk input yang disembunyikan total */
+.sru{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
 .lok{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;padding:11px 14px;border-radius:12px;background:#F1F3F7;color:var(--mut);transition:background var(--t-fast),color var(--t-fast)}
 .lok .titik{width:9px;height:9px;border-radius:50%;background:#C3CAD3;flex:none}
 .lok.hidup{background:var(--ok-bg);color:var(--ok)}
@@ -252,14 +255,14 @@ select{padding-left:14px}
       <button class="balik" id="b-batal" aria-label="Kembali ke daftar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
       <h1 style="font-size:19px" id="f-judul">Validasi Alker</h1>
     </div>
-    <input id="f-file" type="file" accept="image/*" capture="environment" hidden>
-    <input id="g-file" type="file" accept="image/*" hidden>
+    <input id="f-file" class="sru" type="file" accept="image/*" capture="environment">
+    <input id="g-file" class="sru" type="file" accept="image/*">
     <div class="foto" id="f-foto" role="button" tabindex="0" aria-label="Ambil foto alker">
       <span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>
       <span>Ambil foto alker</span>
       <div class="aksi">
-        <button type="button" class="kamera" id="b-kamera"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Kamera</button>
-        <button type="button" class="galeri" id="b-galeri"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Galeri</button>
+        <label class="kamera" for="f-file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Kamera</label>
+        <label class="galeri" for="g-file"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Galeri</label>
       </div>
     </div>
     <div class="lok cari" id="f-lok"><span class="titik"></span><span id="f-lok-teks">Mencari lokasi GPS…</span></div>
@@ -436,8 +439,10 @@ function ambilLokasi() {
     setLok('', 'Lokasi tidak aktif — validasi tetap bisa disimpan');
   }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
 }
-$('b-kamera').onclick = e => { e.stopPropagation(); $('f-file').click(); };
-$('b-galeri').onclick = e => { e.stopPropagation(); $('g-file').click(); };
+// label Kamera/Galeri memicu input-nya secara native — cukup cegah
+// gelembung ke area foto supaya pemilih file tidak terbuka dua kali
+$('b-kamera').onclick = e => e.stopPropagation();
+$('b-galeri').onclick = e => e.stopPropagation();
 $('f-foto').onclick = () => $('f-file').click();
 $('f-foto').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('f-file').click(); } };
 $('b-batal').onclick = () => tampil('v-list', true);
@@ -491,6 +496,7 @@ function renderFoto() {
 }
 function prosesFoto(file) {
   if (!file) return;
+  if (!/^image\//.test(file.type)) { $('e-form').textContent = 'File yang dipilih bukan gambar — pilih foto alker.'; return; }
   const img = new Image(), url = URL.createObjectURL(file);
   img.onload = () => {
     const k = Math.min(1, 1280 / Math.max(img.width, img.height));
@@ -500,6 +506,10 @@ function prosesFoto(file) {
     fotoCanvas = cv; fotoWaktu = new Date();
     renderFoto();
     URL.revokeObjectURL(url);
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    $('e-form').textContent = 'Foto gagal dibaca perangkat — coba ambil ulang atau pilih dari Galeri.';
   };
   img.src = url;
 }
