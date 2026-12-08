@@ -400,8 +400,11 @@ async function muatDaftar() {
     s.textContent = a.jenis + (a.merk ? ' · ' + a.merk : '') + (a.tipe ? ' · ' + a.tipe : '');
     t.append(n, s);
     const c = document.createElement('span');
+    const terdaftar = a.valid && a.myarmy === 'TERKIRIM';
     c.className = 'chip' + (a.valid ? ' ok' : '');
-    c.innerHTML = '<span class="dot"></span>' + (a.valid ? 'Tervalidasi' : 'Belum foto');
+    c.innerHTML = terdaftar
+      ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Registered'
+      : (a.valid ? '<span class="dot"></span>Tervalidasi' : 'Belum foto');
     b.append(ik, t, c); b.onclick = () => bukaForm(a); box.appendChild(b);
   });
 }
