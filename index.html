@@ -401,10 +401,14 @@ async function muatDaftar() {
     t.append(n, s);
     const c = document.createElement('span');
     const terdaftar = a.valid && a.myarmy === 'TERKIRIM';
-    c.className = 'chip' + (a.valid ? ' ok' : '');
-    c.innerHTML = terdaftar
-      ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Registered'
-      : (a.valid ? '<span class="dot"></span>Tervalidasi' : 'Belum foto');
+    const tambah = !!a.tambahUnit;
+    c.className = 'chip' + (a.valid && (!tambah || terdaftar) ? ' ok' : '');
+    c.innerHTML = tambah
+      ? (terdaftar ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Tervalidasi'
+                   : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Input Alker')
+      : (terdaftar
+          ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Registered'
+          : (a.valid ? '<span class="dot"></span>Tervalidasi' : 'Belum foto'));
     b.append(ik, t, c); b.onclick = () => bukaForm(a); box.appendChild(b);
   });
 }
